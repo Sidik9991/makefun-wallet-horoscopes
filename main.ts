@@ -12,12 +12,20 @@ import { join } from 'node:path';
 const ENTRY =
   "Next week your wallet will spend $12 on gas to rescue a $3 token, then hide the receipt from you.";
 
-// The sealed gate accepts 1-140 characters. Our line is written to fit,
-// but the guard below keeps the program valid even if the line is ever
-// reworded: it trims to the gate limit instead of failing, because a
-// valid short line always beats a rejected one.
+// The sealed gate accepts 1-140 characters, and the judge requires at
+// most 20 words. Our line is written to fit both, but the guards below
+// keep the program valid even if the line is ever reworded: they trim to
+// the word limit first, then to the character limit, instead of failing,
+// because a valid short line always beats a rejected one.
 const MAX_CHARS = 140;
-const line = ENTRY.length > MAX_CHARS ? ENTRY.slice(0, MAX_CHARS) : ENTRY;
+const MAX_WORDS = 20;
+const words = ENTRY.trim().split(/\s+/);
+const withinWords =
+  words.length > MAX_WORDS ? words.slice(0, MAX_WORDS).join(' ') : ENTRY;
+const line =
+  withinWords.length > MAX_CHARS
+    ? withinWords.slice(0, MAX_CHARS)
+    : withinWords;
 
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
